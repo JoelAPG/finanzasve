@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>FinanzasVE - Control Económico Personal</title>
+
+  <!-- Configuración PWA y Metadatos Móviles -->
+  <meta name="description" content="Gestión de finanzas personales en Bolívares y Dólares con tasas BCV, Euro y Binance." />
+  <meta name="theme-color" content="#064E3B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FinanzasVE" />
+
+  <!-- Archivos estáticos PWA (Netlify) -->
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+
+  <style>
+    :root {
+      --bg-app: #0B111E;
+      --bg-card: #131C2E;
+      --bg-card-elevated: #1A253C;
+      --bg-input: #0E1626;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-emerald: rgba(16, 185, 129, 0.35);
+      --emerald-dark: #064E3B;
+      --emerald-main: #10B981;
+      --emerald-light: #34D399;
+      --gold-main: #FBBF24;
+      --gold-dark: #D97706;
+      --red-main: #F87171;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --blue-main: #60A5FA;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: calc(84px + var(--safe-bottom));
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 30, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+    }
+
+    .header-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .brand-title span {
+      color: var(--gold-main);
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-pill:active {
+      transform: scale(0.96);
+    }
+
+    .btn-pill.emerald {
+      background: linear-gradient(135deg, #065F46, #059669);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: #ECFDF5;
+    }
+
+    /* Rates Strip */
+    .rates-section {
+      margin-top: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .rates-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .rates-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald-main);
+      box-shadow: 0 0 8px var(--emerald-main);
+    }
+
+    .btn-refresh {
+      background: none;
+      border: none;
+      color: var(--emerald-light);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .spin {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .rates-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .rate-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .rate-box:hover {
+      border-color: var(--border-emerald);
+    }
+
+    .rate-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rate-value {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rate-value.gold {
+      color: var(--gold-main);
+    }
+
+    /* Balance Hero Card */
+    .balance-card {
+      margin-top: 12px;
+      background: linear-gradient(145deg, #064E3B 0%, #065F46 55%, #047857 100%);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: 0 12px 28px rgba(6, 78, 59, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .balance-card::after {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .balance-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .balance-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #A7F3D0;
+    }
+
+    .rate-switcher {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .rate-switcher button {
+      border: none;
+      background: transparent;
+      color: #D1FAE5;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .rate-switcher button.active {
+      background: var(--gold-main);
+      color: #064E3B;
+    }
+
+    .balance-usd {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .balance-bsd {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #FDE68A;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .monthly-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .metric-pill {
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      color: #D1FAE5;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .metric-val {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-val.in {
+      color: #6EE7B7;
+    }
+
+    .metric-val.out {
+      color: #FCA5A5;
+    }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .section-hint {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    /* Accounts Grid */
+    .accounts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .account-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .account-card:active {
+      transform: scale(0.98);
+    }
+
+    .account-card:hover {
+      border-color: var(--border-emerald);
+    }
+
+    .acc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .acc-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .acc-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .acc-badge.usd {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold-main);
+    }
+
+    .acc-badge.bsd {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-light);
+    }
+
+    .acc-balance {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .acc-equiv {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Quick Action Bar */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .qa-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 8px;
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .qa-btn.expense { border-color: rgba(248, 113, 113, 0.3); color: #FCA5A5; }
+    .qa-btn.income { border-color: rgba(52, 211, 153, 0.3); color: #6EE7B7; }
+    .qa-btn.transfer { border-color: rgba(96, 165, 250, 0.3); color: #93C5FD; }
+
+    /* Views / Tabs */
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* Forms */
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .type-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .type-toggle button.active-expense {
+      background: rgba(239, 68, 68, 0.22);
+      color: #FCA5A5;
+    }
+
+    .type-toggle button.active-income {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6EE7B7;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--emerald-main);
+    }
+
+    .balance-preview-box {
+      background: var(--bg-input);
+      border: 1px dashed var(--border-emerald);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+    }
+
+    .bp-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .bp-row:last-child {
+      margin-bottom: 0;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-subtle);
+      font-weight: 800;
+    }
+
+    .fee-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .fee-chip {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #059669, #10B981);
+      color: #FFFFFF;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-submit.expense-btn {
+      background: linear-gradient(135deg, #DC2626, #EF4444);
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-submit.transfer-btn {
+      background: linear-gradient(135deg, #2563EB, #3B82F6);
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.25);
+    }
+
+    /* Transactions List */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+
+    .filter-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--emerald-main);
+      color: #064E3B;
+      border-color: var(--emerald-main);
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tx-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tx-badge-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .tx-badge-icon.in { background: var(--green-bg); color: var(--emerald-light); }
+    .tx-badge-icon.out { background: var(--red-bg); color: var(--red-main); }
+    .tx-badge-icon.tr { background: var(--blue-bg); color: var(--blue-main); }
+
+    .tx-info {
+      min-width: 0;
+    }
+
+    .tx-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-meta {
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .tx-desc {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .tx-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-size: 0.88rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tx-amount.in { color: var(--emerald-light); }
+    .tx-amount.out { color: var(--red-main); }
+    .tx-amount.tr { color: var(--blue-main); }
+
+    .tx-del {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      cursor: pointer;
+      margin-top: 3px;
+      text-decoration: underline;
+    }
+
+    /* Pie Chart Section */
+    .chart-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      margin: 10px auto 14px;
+    }
+
+    .chart-center-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .chart-center-title {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .chart-center-val {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--text-primary);
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: rgba(19, 28, 46, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-subtle);
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 2px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .nav-item.active {
+      color: var(--emerald-light);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 18px 16px calc(18px + var(--safe-bottom));
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #065F46;
+      color: #ECFDF5;
+      border: 1px solid #34D399;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .history-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast notificación -->
+  <div id="toast" class="toast">Operación guardada</div>
+
+  <!-- Cabecera Principal -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group" onclick="openModal('installModal')">
+        <!-- Ícono Oficial FinanzasVE -->
+        <svg class="brand-icon" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="fvGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#064E3B"/>
+              <stop offset="100%" stop-color="#10B981"/>
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="28" fill="url(#fvGrad)"/>
+          <rect x="24" y="34" width="60" height="44" rx="8" fill="#D1FAE5"/>
+          <rect x="24" y="42" width="68" height="48" rx="10" fill="#FFFFFF"/>
+          <rect x="74" y="57" width="22" height="18" rx="5" fill="#065F46"/>
+          <circle cx="82" cy="66" r="3.5" fill="#FBBF24"/>
+          <circle cx="82" cy="36" r="18" fill="#F59E0B"/>
+          <circle cx="82" cy="36" r="15" fill="#FBBF24"/>
+          <text x="82" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="19" fill="#064E3B">$</text>
+        </svg>
+        <div>
+          <div class="brand-title">Finanzas<span>VE</span></div>
+          <div class="brand-subtitle" id="currentMonthLabel">Diciembre 2026</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn-pill" onclick="openModal('newMonthModal')" title="Cerrar mes actual e iniciar uno nuevo">
+          📅 Nuevo Mes
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+
+    <!-- Tasas del Día -->
+    <section class="rates-section">
+      <div class="rates-header">
+        <div class="rates-status">
+          <span class="dot-live"></span>
+          <span id="ratesTimestamp">Tasas del día (toca para editar)</span>
+        </div>
+        <button class="btn-refresh" onclick="fetchLiveRates(true)" id="btnRefreshRates">
+          <span id="refreshIcon">↻</span> Actualizar
+        </button>
+      </div>
+      <div class="rates-grid">
+        <div class="rate-box" onclick="openEditRate('BCV')">
+          <div class="rate-label"><span>BCV ($)</span><span>✎</span></div>
+          <div class="rate-value" id="rateBcvDisplay">Bs. 0,00</div>
+        </div>
+        <div class="rate-box" onclick="openEditRate('EURO')">
+          <div class="rate-label"><span>EURO (€)</span><span>✎</span></div>
+          <div class="rate-value" id="rateEuroDisplay">Bs. 0,00</div>
+        </div>
+        <div class="rate-box" onclick="openEditRate('BINANCE')">
+          <div class="rate-label"><span>BINANCE</span><span>✎</span></div>
+          <div class="rate-value gold" id="rateBinanceDisplay">Bs. 0,00</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 1: INICIO -->
+    <div id="view-home" class="view-panel active">
+      <!-- Balance General Consolidado -->
+      <section class="balance-card">
+        <div class="balance-top">
+          <span class="balance-tag">Balance General Total</span>
+          <div class="rate-switcher" id="refRateSwitcher">
+            <button data-rate="BCV" class="active" onclick="setRefRate('BCV')">BCV</button>
+            <button data-rate="BINANCE" onclick="setRefRate('BINANCE')">Binance</button>
+            <button data-rate="EURO" onclick="setRefRate('EURO')">Euro</button>
+          </div>
+        </div>
+
+        <div class="balance-usd" id="totalBalanceUsd">$ 0,00</div>
+        <div class="balance-bsd" id="totalBalanceBsd">Bs. 0,00</div>
+
+        <div class="monthly-metrics">
+          <div class="metric-pill">
+            <div class="metric-label">▲ Ingresos del Mes</div>
+            <div class="metric-val in" id="monthIncomeUsd">$ 0,00</div>
+          </div>
+          <div class="metric-pill">
+            <div class="metric-label">▼ Egresos del Mes</div>
+            <div class="metric-val out" id="monthExpenseUsd">$ 0,00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Accesos Rápidos -->
+      <div class="quick-actions">
+        <button class="qa-btn expense" onclick="goToRegister('expense')">
+          <span>➖</span>
+          <span>Registrar Gasto</span>
+        </button>
+        <button class="qa-btn income" onclick="goToRegister('income')">
+          <span>➕</span>
+          <span>Registrar Ingreso</span>
+        </button>
+        <button class="qa-btn transfer" onclick="switchTab('transfer')">
+          <span>⇄</span>
+          <span>Transferir</span>
+        </button>
+      </div>
+
+      <!-- Mis 8 Cuentas -->
+      <div class="section-header">
+        <h2 class="section-title">Mis Cuentas (8)</h2>
+        <span class="section-hint">Toca una cuenta para ajustar saldo</span>
+      </div>
+      <div class="accounts-grid" id="accountsGrid"></div>
+    </div>
+
+    <!-- VISTA 2: REGISTRAR GASTO / INGRESO -->
+    <div id="view-register" class="view-panel">
+      <div class="form-card">
+        <div class="type-toggle">
+          <button id="btnTypeExpense" class="active-expense" onclick="setTxType('expense')">▼ Gasto / Egreso</button>
+          <button id="btnTypeIncome" onclick="setTxType('income')">▲ Ingreso</button>
+        </div>
+
+        <form id="txForm" onsubmit="handleTxSubmit(event)">
+          <div class="form-group">
+            <label class="form-label">
+              <span>Banco / Cuenta</span>
+              <span id="regAccCurrencyBadge" style="color: var(--emerald-light);">BsD</span>
+            </label>
+            <select id="txAccount" class="form-control" onchange="updateTxPreview()" required></select>
+          </div>
+
+          <div class="balance-preview-box" id="txBalancePreview">
+            <div class="bp-row">
+              <span style="color: var(--text-secondary);">Saldo disponible en cuenta:</span>
+              <span id="prevAccCurrent" style="font-weight: 800;">0,00</span>
+            </div>
+            <div class="bp-row">
+              <span style="color: var(--text-secondary);">Total operación (monto + comisión):</span>
+              <span id="prevAccImpact">0,00</span>
+            </div>
+            <div class="bp-row">
+              <span>Saldo restante estimado:</span>
+              <span id="prevAccAfter" style="color: var(--emerald-light);">0,00</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"><span>Concepto / Categoría</span></label>
+            <select id="txCategory" class="form-control" onchange="toggleCustomCategory()" required></select>
+          </div>
+
+          <div class="form-group" id="customCategoryGroup" style="display: none;">
+            <label class="form-label"><span>Nombre del concepto personalizado</span></label>
+            <input type="text" id="txCustomCategory" class="form-control" placeholder="Ej: Repuestos moto, Peluquería..." />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>Monto</span>
+              <span id="txAmountCurrencyLabel">BsD</span>
+            </label>
+            <input type="number" step="0.01" min="0.01" id="txAmount" class="form-control" placeholder="0.00" oninput="updateTxPreview()" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>Comisión (Opcional)</span>
+              <span id="txFeeCurrencyLabel">BsD</span>
+            </label>
+            <input type="number" step="0.01" min="0" id="txFee" class="form-control" placeholder="0.00" oninput="updateTxPreview()" />
+            <div class="fee-chips">
+              <button type="button" class="fee-chip" onclick="applyFeePercent(0)">Sin comisión</button>
+              <button type="button" class="fee-chip" onclick="applyFeePercent(0.3)">0.3% Pago Móvil</button>
+              <button type="button" class="fee-chip" onclick="applyFeePercent(1.5)">1.5%</button>
+              <button type="button" class="fee-chip" onclick="applyFeePercent(3)">3%</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label"><span>Descripción (Opcional)</span></label>
+            <input type="text" id="txDescription" class="form-control" placeholder="Detalle adicional del movimiento..." />
+          </div>
+
+          <button type="submit" id="btnSubmitTx" class="btn-submit expense-btn">Guardar Gasto</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- VISTA 3: TRANSFERENCIAS ENTRE CUENTAS -->
+    <div id="view-transfer" class="view-panel">
+      <div class="form-card">
+        <h2 class="section-title" style="margin-bottom: 12px;">⇄ Transferencia entre Cuentas</h2>
+        <form id="transferForm" onsubmit="handleTransferSubmit(event)">
+          <div class="form-group">
+            <label class="form-label">
+              <span>Cuenta Origen (Sale el dinero)</span>
+              <span id="trFromAvail" style="color: var(--gold-main);">Saldo: 0,00</span>
+            </label>
+            <select id="trFrom" class="form-control" onchange="updateTransferPreview()" required></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>Cuenta Destino (Entra el dinero)</span>
+              <span id="trToAvail" style="color: var(--emerald-light);">Saldo: 0,00</span>
+            </label>
+            <select id="trTo" class="form-control" onchange="updateTransferPreview()" required></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>Monto a transferir</span>
+              <span id="trAmountCurr">BsD</span>
+            </label>
+            <input type="number" step="0.01" min="0.01" id="trAmount" class="form-control" placeholder="0.00" oninput="updateTransferPreview()" required />
+          </div>
+
+          <!-- Conversión automática cuando las cuentas tienen distinta moneda -->
+          <div class="form-group" id="trConversionGroup" style="display: none;">
+            <label class="form-label">
+              <span>Tasa de cambio para conversión</span>
+              <span id="trConvInfo" style="color: var(--gold-main);"></span>
+            </label>
+            <select id="trRateType" class="form-control" onchange="updateTransferPreview()">
+              <option value="BCV">Tasa BCV</option>
+              <option value="BINANCE">Tasa Binance</option>
+              <option value="EURO">Tasa Euro</option>
+              <option value="CUSTOM">Tasa Personalizada</option>
+            </select>
+            <input type="number" step="0.01" min="0.01" id="trCustomRate" class="form-control" placeholder="Ingresa tasa personalizada..." style="display: none; margin-top: 8px;" oninput="updateTransferPreview()" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>Comisión en cuenta origen (Opcional)</span>
+              <span id="trFeeCurr">BsD</span>
+            </label>
+            <input type="number" step="0.01" min="0" id="trFee" class="form-control" placeholder="0.00" oninput="updateTransferPreview()" />
+          </div>
+
+          <div class="balance-preview-box">
+            <div class="bp-row">
+              <span style="color: var(--text-secondary);">Se debita de origen:</span>
+              <span id="trDebitPreview" style="color: var(--red-main); font-weight: 700;">0,00</span>
+            </div>
+            <div class="bp-row">
+              <span style="color: var(--text-secondary);">Se acredita en destino:</span>
+              <span id="trCreditPreview" style="color: var(--emerald-light); font-weight: 700;">0,00</span>
+            </div>
+            <div class="bp-row">
+              <span>Saldo final en origen:</span>
+              <span id="trAfterFromPreview">0,00</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit transfer-btn">Ejecutar Transferencia</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- VISTA 4: MOVIMIENTOS E HISTORIAL -->
+    <div id="view-history" class="view-panel">
+      <div class="section-header">
+        <h2 class="section-title">Movimientos del Mes</h2>
+        <button class="btn-pill" onclick="openModal('pastMonthsModal')">📂 Meses Anteriores</button>
+      </div>
+
+      <div class="filter-row" id="txFilters">
+        <button class="filter-pill active" onclick="setTxFilter('ALL', this)">Todos</button>
+        <button class="filter-pill" onclick="setTxFilter('expense', this)">Gastos</button>
+        <button class="filter-pill" onclick="setTxFilter('income', this)">Ingresos</button>
+        <button class="filter-pill" onclick="setTxFilter('transfer', this)">Transferencias</button>
+      </div>
+
+      <div class="tx-list" id="txListContainer"></div>
+    </div>
+
+    <!-- VISTA 5: GRÁFICO DE TORTA (CONSUMO) -->
+    <div id="view-chart" class="view-panel">
+      <div class="section-header">
+        <h2 class="section-title">Distribución de Gastos</h2>
+        <select id="chartMonthSelector" class="form-control" style="width: auto; padding: 6px 10px; font-size: 0.76rem;" onchange="renderPieChart()"></select>
+      </div>
+
+      <div class="chart-wrapper">
+        <div class="canvas-box">
+          <canvas id="expensePieCanvas" width="460" height="460" style="width: 230px; height: 230px;"></canvas>
+          <div class="chart-center-label">
+            <span class="chart-center-title">Total Gastado</span>
+            <span class="chart-center-val" id="chartTotalCenter">$ 0,00</span>
+          </div>
+        </div>
+        <div class="legend-list" id="chartLegendList"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Barra de Navegación Inferior -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Inicio</span>
+      </button>
+      <button class="nav-item" data-tab="register" onclick="switchTab('register')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <span>Registrar</span>
+      </button>
+      <button class="nav-item" data-tab="transfer" onclick="switchTab('transfer')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 10h14l-4-4M17 14H3l4 4"/></svg>
+        <span>Transferir</span>
+      </button>
+      <button class="nav-item" data-tab="history" onclick="switchTab('history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        <span>Movimientos</span>
+      </button>
+      <button class="nav-item" data-tab="chart" onclick="switchTab('chart')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        <span>Torta</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: Editar Tasa -->
+  <div id="editRateModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="editRateTitle">Editar Tasa</h3>
+        <button class="modal-close" onclick="closeModal('editRateModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label"><span>Valor en Bolívares (BsD)</span></label>
+        <input type="number" step="0.01" min="0.01" id="editRateInput" class="form-control" />
+      </div>
+      <button class="btn-submit" onclick="saveEditedRate()">Guardar Tasa</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Ajustar Saldo de Cuenta -->
+  <div id="editAccountModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="editAccTitle">Ajustar Cuenta</h3>
+        <button class="modal-close" onclick="closeModal('editAccountModal')">✕</button>
+      </div>
+      <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 12px;">
+        Establece el saldo actual disponible en esta cuenta.
+      </p>
+      <div class="form-group">
+        <label class="form-label"><span id="editAccCurrLabel">Saldo</span></label>
+        <input type="number" step="0.01" id="editAccInput" class="form-control" />
+      </div>
+      <button class="btn-submit" onclick="saveAccountBalance()">Actualizar Saldo</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Nuevo Mes (Cierre Mensual) -->
+  <div id="newMonthModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">📅 Iniciar Nuevo Mes</h3>
+        <button class="modal-close" onclick="closeModal('newMonthModal')">✕</button>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;">
+        Al iniciar un nuevo mes:
+      </p>
+      <ul style="font-size: 0.8rem; color: var(--text-primary); padding-left: 18px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px;">
+        <li>El mes actual (<strong id="modalClosingMonthName"></strong>) se guardará completo en tu historial.</li>
+        <li>Los saldos finales de tus <strong>8 cuentas se mantienen intactos</strong>.</li>
+        <li>Los contadores de <strong>Ingresos</strong>, <strong>Egresos</strong> y la lista de movimientos arrancan en <strong>0</strong>.</li>
+      </ul>
+      <div class="form-group">
+        <label class="form-label"><span>Nombre del nuevo mes</span></label>
+        <input type="text" id="nextMonthNameInput" class="form-control" placeholder="Ej: Enero 2027" />
+      </div>
+      <button class="btn-submit" onclick="confirmStartNewMonth()">Cerrar Mes y Comenzar Nuevo</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Historial de Meses Anteriores -->
+  <div id="pastMonthsModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">📂 Historial de Meses Guardados</h3>
+        <button class="modal-close" onclick="closeModal('pastMonthsModal')">✕</button>
+      </div>
+      <div id="pastMonthsList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Instalar App en el Teléfono -->
+  <div id="installModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">📲 Instalar FinanzasVE</h3>
+        <button class="modal-close" onclick="closeModal('installModal')">✕</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px; background: var(--bg-input); padding: 12px; border-radius: 14px; margin-bottom: 14px;">
+        <img src="/icon-192.png" alt="FinanzasVE" style="width: 54px; height: 54px; border-radius: 14px;" onerror="this.style.display='none'" />
+        <div>
+          <div style="font-weight: 800; font-size: 0.95rem;">FinanzasVE App</div>
+          <div style="font-size: 0.75rem; color: var(--text-secondary);">Acceso directo en tu pantalla de inicio sin barra de navegador.</div>
+        </div>
+      </div>
+
+      <button id="btnNativeInstall" class="btn-submit" style="display: none; margin-bottom: 12px;" onclick="triggerNativeInstall()">
+        Instalar Aplicación Ahora
+      </button>
+
+      <div style="font-size: 0.78rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 10px;">
+        <div style="background: var(--bg-input); padding: 10px; border-radius: 10px;">
+          <strong style="color: var(--emerald-light);">Android (Google Chrome):</strong><br/>
+          Toca el menú <strong>⋮</strong> arriba a la derecha y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.
+        </div>
+        <div style="background: var(--bg-input); padding: 10px; border-radius: 10px;">
+          <strong style="color: var(--gold-main);">iPhone (Safari):</strong><br/>
+          Toca el botón <strong>Compartir</strong> (cuadro con flecha hacia arriba) y selecciona <strong>"Agregar a inicio"</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // ESTADO Y CONFIGURACIÓN INICIAL
+    // ==========================================
+    const STORAGE_KEY = 'finanzasve_state_v2';
+
+    const DEFAULT_ACCOUNTS = [
+      { id: 'provincial', name: 'Provincial', currency: 'BsD', balance: 0 },
+      { id: 'bancamiga_bsd', name: 'Bancamiga BsD', currency: 'BsD', balance: 0 },
+      { id: 'bancamiga_usd', name: 'Bancamiga $', currency: '$', balance: 0 },
+      { id: 'mercantil', name: 'Mercantil', currency: 'BsD', balance: 0 },
+      { id: 'globalticket', name: 'GlobalTicket', currency: 'BsD', balance: 0 },
+      { id: 'todoticket', name: 'TodoTicket', currency: 'BsD', balance: 0 },
+      { id: 'efectivo', name: 'Efectivo', currency: '$', balance: 0 },
+      { id: 'binance', name: 'Binance', currency: '$', balance: 0 }
+    ];
+
+    const EXPENSE_CATEGORIES = [
+      'Alimentación / Mercado',
+      'Transporte / Moto / Gasolina',
+      'Comida Rápida / Salidas',
+      'Servicios / Internet / Teléfono',
+      'Salud / Farmacia',
+      'Entretenimiento / Cine',
+      'Ropa / Cuidado Personal',
+      'Hogar / Mascotas',
+      'Comisiones Bancarias',
+      'Otros Gastos',
+      'Otro (Personalizado)'
+    ];
+
+    const INCOME_CATEGORIES = [
+      'Sueldo / Nómina',
+      'Trabajo Extra / Carreras',
+      'Bonos / Cestaticket',
+      'Ventas / Negocio',
+      'Transferencia / Remesa',
+      'Otros Ingresos',
+      'Otro (Personalizado)'
+    ];
+
+    const CHART_COLORS = [
+      '#10B981', '#FBBF24', '#3B82F6', '#F87171', '#A78BFA',
+      '#FB923C', '#2DD4BF', '#F472B6', '#60A5FA', '#A3E635'
+    ];
+
+    const MONTHS_ES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    function getDefaultMonthLabel() {
+      const now = new Date();
+      return `${MONTHS_ES[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
+    function getNextSuggestedMonth(currentLabel) {
+      const parts = currentLabel.trim().split(' ');
+      if (parts.length === 2) {
+        const idx = MONTHS_ES.findIndex(m => m.toLowerCase() === parts[0].toLowerCase());
+        const yr = parseInt(parts[1], 10);
+        if (idx !== -1 && !isNaN(yr)) {
+          if (idx === 11) return `Enero ${yr + 1}`;
+          return `${MONTHS_ES[idx + 1]} ${yr}`;
+        }
+      }
+      return getDefaultMonthLabel();
+    }
+
+    let state = loadState();
+    let currentTxType = 'expense';
+    let currentTxFilter = 'ALL';
+    let editingRateKey = null;
+    let editingAccountId = null;
+    let deferredPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          // Garantizar que existan las 8 cuentas exactas
+          const mergedAccounts = DEFAULT_ACCOUNTS.map(def => {
+            const found = (parsed.accounts || []).find(a => a.id === def.id);
+            return found ? { ...def, balance: Number(found.balance) || 0 } : { ...def };
+          });
+          return {
+            rates: {
+              BCV: Number(parsed.rates?.BCV) || 52.00,
+              EURO: Number(parsed.rates?.EURO) || 55.00,
+              BINANCE: Number(parsed.rates?.BINANCE) || 60.00,
+              updatedAt: parsed.rates?.updatedAt || ''
+            },
+            refRate: parsed.refRate || 'BCV',
+            currentMonth: parsed.currentMonth || getDefaultMonthLabel(),
+            accounts: mergedAccounts,
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            archivedMonths: Array.isArray(parsed.archivedMonths) ? parsed.archivedMonths : []
+          };
+        }
+      } catch (e) {
+        console.error('Error cargando estado:', e);
+      }
+      return {
+        rates: { BCV: 52.00, EURO: 55.00, BINANCE: 60.00, updatedAt: '' },
+        refRate: 'BCV',
+        currentMonth: getDefaultMonthLabel(),
+        accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
+        transactions: [],
+        archivedMonths: []
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // ==========================================
+    // FORMATEO DE NÚMEROS Y MONEDAS
+    // ==========================================
+    function formatNum(num) {
+      return Number(num || 0).toLocaleString('es-VE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatMoney(amount, currency) {
+      return currency === '$' ? `$ ${formatNum(amount)}` : `Bs. ${formatNum(amount)}`;
+    }
+
+    function toUsd(amount, currency, rateType = state.refRate) {
+      if (currency === '$') return Number(amount);
+      const r = state.rates[rateType] || state.rates.BCV || 1;
+      return Number(amount) / r;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // ==========================================
+    // SINCRONIZACIÓN DE TASAS EN VIVO
+    // ==========================================
+    async function fetchLiveRates(manual = false) {
+      const icon = document.getElementById('refreshIcon');
+      icon.classList.add('spin');
+      try {
+        const resDolares = await fetch('https://ve.dolarapi.com/v1/dolares');
+        if (resDolares.ok) {
+          const data = await resDolares.json();
+          const bcvObj = data.find(d => d.fuente === 'oficial');
+          const binanceObj = data.find(d => d.fuente === 'paralelo');
+          if (bcvObj && bcvObj.promedio) state.rates.BCV = Number(bcvObj.promedio);
+          if (binanceObj && binanceObj.promedio) state.rates.BINANCE = Number(binanceObj.promedio);
+        }
+
+        // Intentar obtener Euro oficial o calcular vía par EUR/USD
+        let euroUpdated = false;
+        try {
+          const resEuro = await fetch('https://ve.dolarapi.com/v1/euros');
+          if (resEuro.ok) {
+            const euroData = await resEuro.json();
+            const eurOficial = Array.isArray(euroData)
+              ? euroData.find(e => e.fuente === 'oficial')
+              : euroData;
+            if (eurOficial && eurOficial.promedio) {
+              state.rates.EURO = Number(eurOficial.promedio);
+              euroUpdated = true;
+            }
+          }
+        } catch (_) {}
+
+        if (!euroUpdated) {
+          try {
+            const resFx = await fetch('https://open.er-api.com/v6/latest/USD');
+            if (resFx.ok) {
+              const fx = await resFx.json();
+              if (fx && fx.rates && fx.rates.EUR) {
+                const eurPerUsd = Number(fx.rates.EUR);
+                if (eurPerUsd > 0) {
+                  state.rates.EURO = Number((state.rates.BCV / eurPerUsd).toFixed(2));
+                }
+              }
+            }
+          } catch (_) {}
+        }
+
+        const now = new Date();
+        state.rates.updatedAt = now.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        renderAll();
+        if (manual) showToast('Tasas actualizadas');
+      } catch (err) {
+        if (manual) showToast('Sin conexión: usando últimas tasas guardadas');
+      } finally {
+        icon.classList.remove('spin');
+      }
+    }
+
+    function openEditRate(key) {
+      editingRateKey = key;
+      document.getElementById('editRateTitle').textContent = `Editar Tasa ${key}`;
+      document.getElementById('editRateInput').value = state.rates[key];
+      openModal('editRateModal');
+    }
+
+    function saveEditedRate() {
+      const val = parseFloat(document.getElementById('editRateInput').value);
+      if (!val || val <= 0) return;
+      state.rates[editingRateKey] = val;
+      state.rates.updatedAt = 'Manual';
+      saveState();
+      closeModal('editRateModal');
+      renderAll();
+      showToast(`Tasa ${editingRateKey} actualizada`);
+    }
+
+    function setRefRate(rateKey) {
+      state.refRate = rateKey;
+      saveState();
+      renderAll();
+    }
+
+    // ==========================================
+    // RENDERIZADO DE INICIO Y CUENTAS
+    // ==========================================
+    function renderRates() {
+      document.getElementById('rateBcvDisplay').textContent = `Bs. ${formatNum(state.rates.BCV)}`;
+      document.getElementById('rateEuroDisplay').textContent = `Bs. ${formatNum(state.rates.EURO)}`;
+      document.getElementById('rateBinanceDisplay').textContent = `Bs. ${formatNum(state.rates.BINANCE)}`;
+      document.getElementById('ratesTimestamp').textContent = state.rates.updatedAt
+        ? `Actualizado: ${state.rates.updatedAt} (toca para editar)`
+        : 'Tasas del día (toca para editar)';
+
+      document.querySelectorAll('#refRateSwitcher button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.rate === state.refRate);
+      });
+    }
+
+    function renderBalanceAndAccounts() {
+      document.getElementById('currentMonthLabel').textContent = state.currentMonth;
+      const activeRate = state.rates[state.refRate] || state.rates.BCV || 1;
+
+      let totalUsd = 0;
+      state.accounts.forEach(acc => {
+        totalUsd += toUsd(acc.balance, acc.currency, state.refRate);
+      });
+      const totalBsd = totalUsd * activeRate;
+
+      document.getElementById('totalBalanceUsd').textContent = `$ ${formatNum(totalUsd)}`;
+      document.getElementById('totalBalanceBsd').textContent = `Bs. ${formatNum(totalBsd)} (Tasa ${state.refRate})`;
+
+      // Calcular Ingresos y Egresos del mes activo (en equivalente USD según tasa de referencia)
+      let monthInUsd = 0;
+      let monthOutUsd = 0;
+      state.transactions.forEach(tx => {
+        if (tx.type === 'income') {
+          monthInUsd += toUsd(tx.amount - (tx.fee || 0), tx.currency, state.refRate);
+        } else if (tx.type === 'expense') {
+          monthOutUsd += toUsd(tx.amount + (tx.fee || 0), tx.currency, state.refRate);
+        } else if (tx.type === 'transfer' && tx.fee > 0) {
+          monthOutUsd += toUsd(tx.fee, tx.fromCurrency, state.refRate);
+        }
+      });
+
+      document.getElementById('monthIncomeUsd').textContent = `$ ${formatNum(monthInUsd)}`;
+      document.getElementById('monthExpenseUsd').textContent = `$ ${formatNum(monthOutUsd)}`;
+
+      // Renderizar las 8 cuentas
+      const grid = document.getElementById('accountsGrid');
+      grid.innerHTML = state.accounts.map(acc => {
+        const equiv = acc.currency === '$'
+          ? `≈ Bs. ${formatNum(acc.balance * activeRate)}`
+          : `≈ $ ${formatNum(acc.balance / activeRate)}`;
+        return `
+          <div class="account-card" onclick="openEditAccount('${acc.id}')">
+            <div class="acc-top">
+              <span class="acc-name">${acc.name}</span>
+              <span class="acc-badge ${acc.currency === '$' ? 'usd' : 'bsd'}">${acc.currency}</span>
+            </div>
+            <div>
+              <div class="acc-balance">${formatMoney(acc.balance, acc.currency)}</div>
+              <div class="acc-equiv">${equiv}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEditAccount(accId) {
+      const acc = state.accounts.find(a => a.id === accId);
+      if (!acc) return;
+      editingAccountId = accId;
+      document.getElementById('editAccTitle').textContent = acc.name;
+      document.getElementById('editAccCurrLabel').textContent = `Saldo disponible (${acc.currency})`;
+      document.getElementById('editAccInput').value = acc.balance;
+      openModal('editAccountModal');
+    }
+
+    function saveAccountBalance() {
+      const val = parseFloat(document.getElementById('editAccInput').value);
+      if (isNaN(val)) return;
+      const acc = state.accounts.find(a => a.id === editingAccountId);
+      if (acc) {
+        acc.balance = val;
+        saveState();
+        closeModal('editAccountModal');
+        renderAll();
+        showToast(`Saldo de ${acc.name} actualizado`);
+      }
+    }
+
+    // ==========================================
+    // REGISTRO DE GASTOS E INGRESOS
+    // ==========================================
+    function populateAccountSelects() {
+      const optionsHtml = state.accounts.map(acc =>
+        `<option value="${acc.id}">${acc.name} (${formatMoney(acc.balance, acc.currency)})</option>`
+      ).join('');
+
+      const txSel = document.getElementById('txAccount');
+      const trFrom = document.getElementById('trFrom');
+      const trTo = document.getElementById('trTo');
+
+      const prevTx = txSel.value;
+      const prevFrom = trFrom.value;
+      const prevTo = trTo.value;
+
+      txSel.innerHTML = optionsHtml;
+      trFrom.innerHTML = optionsHtml;
+      trTo.innerHTML = optionsHtml;
+
+      if (prevTx) txSel.value = prevTx;
+      if (prevFrom) trFrom.value = prevFrom;
+      if (prevTo) trTo.value = prevTo;
+      else if (state.accounts.length > 1) trTo.selectedIndex = 1;
+    }
+
+    function setTxType(type) {
+      currentTxType = type;
+      const btnExp = document.getElementById('btnTypeExpense');
+      const btnInc = document.getElementById('btnTypeIncome');
+      const submitBtn = document.getElementById('btnSubmitTx');
+
+      if (type === 'expense') {
+        btnExp.className = 'active-expense';
+        btnInc.className = '';
+        submitBtn.className = 'btn-submit expense-btn';
+        submitBtn.textContent = 'Guardar Gasto';
+      } else {
+        btnExp.className = '';
+        btnInc.className = 'active-income';
+        submitBtn.className = 'btn-submit';
+        submitBtn.textContent = 'Guardar Ingreso';
+      }
+
+      const cats = type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+      document.getElementById('txCategory').innerHTML = cats.map(c =>
+        `<option value="${c}">${c}</option>`
+      ).join('');
+      toggleCustomCategory();
+      updateTxPreview();
+    }
+
+    function toggleCustomCategory() {
+      const val = document.getElementById('txCategory').value;
+      document.getElementById('customCategoryGroup').style.display =
+        val === 'Otro (Personalizado)' ? 'block' : 'none';
+    }
+
+    function applyFeePercent(pct) {
+      const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+      if (pct === 0) {
+        document.getElementById('txFee').value = '';
+      } else {
+        document.getElementById('txFee').value = ((amount * pct) / 100).toFixed(2);
+      }
+      updateTxPreview();
+    }
+
+    function updateTxPreview() {
+      const accId = document.getElementById('txAccount').value;
+      const acc = state.accounts.find(a => a.id === accId) || state.accounts[0];
+      if (!acc) return;
+
+      document.getElementById('regAccCurrencyBadge').textContent = acc.currency;
+      document.getElementById('txAmountCurrencyLabel').textContent = acc.currency;
+      document.getElementById('txFeeCurrencyLabel').textContent = acc.currency;
+
+      const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+      const fee = parseFloat(document.getElementById('txFee').value) || 0;
+
+      const totalImpact = currentTxType === 'expense' ? (amount + fee) : (amount - fee);
+      const afterBal = currentTxType === 'expense'
+        ? acc.balance - totalImpact
+        : acc.balance + totalImpact;
+
+      document.getElementById('prevAccCurrent').textContent = formatMoney(acc.balance, acc.currency);
+      document.getElementById('prevAccImpact').textContent =
+        `${currentTxType === 'expense' ? '-' : '+'} ${formatMoney(Math.abs(totalImpact), acc.currency)}`;
+
+      const afterEl = document.getElementById('prevAccAfter');
+      afterEl.textContent = formatMoney(afterBal, acc.currency);
+      afterEl.style.color = afterBal < 0 ? 'var(--red-main)' : 'var(--emerald-light)';
+    }
+
+    function handleTxSubmit(e) {
+      e.preventDefault();
+      const accId = document.getElementById('txAccount').value;
+      const acc = state.accounts.find(a => a.id === accId);
+      if (!acc) return;
+
+      let category = document.getElementById('txCategory').value;
+      if (category === 'Otro (Personalizado)') {
+        const custom = document.getElementById('txCustomCategory').value.trim();
+        category = custom || 'Otros';
+      }
+
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      const fee = parseFloat(document.getElementById('txFee').value) || 0;
+      const description = document.getElementById('txDescription').value.trim();
+
+      if (!amount || amount <= 0) return;
+
+      if (currentTxType === 'expense') {
+        acc.balance -= (amount + fee);
+      } else {
+        acc.balance += (amount - fee);
+      }
+
+      state.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        type: currentTxType,
+        accountId: acc.id,
+        accountName: acc.name,
+        currency: acc.currency,
+        category,
+        amount,
+        fee,
+        description,
+        date: new Date().toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' })
+      });
+
+      saveState();
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txFee').value = '';
+      document.getElementById('txDescription').value = '';
+      document.getElementById('txCustomCategory').value = '';
+      renderAll();
+      showToast(currentTxType === 'expense' ? 'Gasto registrado' : 'Ingreso registrado');
+      switchTab('home');
+    }
+
+    // ==========================================
+    // TRANSFERENCIAS ENTRE CUENTAS
+    // ==========================================
+    function updateTransferPreview() {
+      const fromAcc = state.accounts.find(a => a.id === document.getElementById('trFrom').value);
+      const toAcc = state.accounts.find(a => a.id === document.getElementById('trTo').value);
+      if (!fromAcc || !toAcc) return;
+
+      document.getElementById('trFromAvail').textContent = `Saldo: ${formatMoney(fromAcc.balance, fromAcc.currency)}`;
+      document.getElementById('trToAvail').textContent = `Saldo: ${formatMoney(toAcc.balance, toAcc.currency)}`;
+      document.getElementById('trAmountCurr').textContent = fromAcc.currency;
+      document.getElementById('trFeeCurr').textContent = fromAcc.currency;
+
+      const amount = parseFloat(document.getElementById('trAmount').value) || 0;
+      const fee = parseFloat(document.getElementById('trFee').value) || 0;
+      const sameCurr = fromAcc.currency === toAcc.currency;
+
+      const convGroup = document.getElementById('trConversionGroup');
+      const customRateInput = document.getElementById('trCustomRate');
+      const rateType = document.getElementById('trRateType').value;
+
+      let creditedAmount = amount;
+      let usedRate = 1;
+
+      if (!sameCurr) {
+        convGroup.style.display = 'block';
+        customRateInput.style.display = rateType === 'CUSTOM' ? 'block' : 'none';
+        usedRate = rateType === 'CUSTOM'
+          ? (parseFloat(customRateInput.value) || state.rates.BCV)
+          : (state.rates[rateType] || state.rates.BCV);
+
+        document.getElementById('trConvInfo').textContent = `1 $ = Bs. ${formatNum(usedRate)}`;
+
+        if (fromAcc.currency === '$' && toAcc.currency === 'BsD') {
+          creditedAmount = amount * usedRate;
+        } else {
+          creditedAmount = amount / usedRate;
+        }
+      } else {
+        convGroup.style.display = 'none';
+      }
+
+      const totalDebit = amount + fee;
+      const afterFrom = fromAcc.balance - totalDebit;
+
+      document.getElementById('trDebitPreview').textContent = formatMoney(totalDebit, fromAcc.currency);
+      document.getElementById('trCreditPreview').textContent = formatMoney(creditedAmount, toAcc.currency);
+      const afterFromEl = document.getElementById('trAfterFromPreview');
+      afterFromEl.textContent = formatMoney(afterFrom, fromAcc.currency);
+      afterFromEl.style.color = afterFrom < 0 ? 'var(--red-main)' : 'var(--emerald-light)';
+    }
+
+    function handleTransferSubmit(e) {
+      e.preventDefault();
+      const fromAcc = state.accounts.find(a => a.id === document.getElementById('trFrom').value);
+      const toAcc = state.accounts.find(a => a.id === document.getElementById('trTo').value);
+      if (!fromAcc || !toAcc) return;
+
+      if (fromAcc.id === toAcc.id) {
+        showToast('Selecciona dos cuentas diferentes');
+        return;
+      }
+
+      const amount = parseFloat(document.getElementById('trAmount').value);
+      const fee = parseFloat(document.getElementById('trFee').value) || 0;
+      if (!amount || amount <= 0) return;
+
+      let creditedAmount = amount;
+      const sameCurr = fromAcc.currency === toAcc.currency;
+      if (!sameCurr) {
+        const rateType = document.getElementById('trRateType').value;
+        const usedRate = rateType === 'CUSTOM'
+          ? (parseFloat(document.getElementById('trCustomRate').value) || state.rates.BCV)
+          : (state.rates[rateType] || state.rates.BCV);
+        creditedAmount = fromAcc.currency === '$' ? (amount * usedRate) : (amount / usedRate);
+      }
+
+      fromAcc.balance -= (amount + fee);
+      toAcc.balance += creditedAmount;
+
+      state.transactions.unshift({
+        id: 'tr_' + Date.now(),
+        type: 'transfer',
+        fromAccountId: fromAcc.id,
+        fromAccountName: fromAcc.name,
+        fromCurrency: fromAcc.currency,
+        toAccountId: toAcc.id,
+        toAccountName: toAcc.name,
+        toCurrency: toAcc.currency,
+        amount,
+        creditedAmount,
+        fee,
+        category: 'Transferencia entre cuentas',
+        description: `${fromAcc.name} → ${toAcc.name}`,
+        date: new Date().toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' })
+      });
+
+      saveState();
+      document.getElementById('trAmount').value = '';
+      document.getElementById('trFee').value = '';
+      renderAll();
+      showToast('Transferencia realizada');
+      switchTab('home');
+    }
+
+    // ==========================================
+    // LISTA DE MOVIMIENTOS Y ELIMINACIÓN
+    // ==========================================
+    function setTxFilter(filter, btn) {
+      currentTxFilter = filter;
+      document.querySelectorAll('#txFilters .filter-pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderTransactions();
+    }
+
+    function renderTransactions() {
+      const container = document.getElementById('txListContainer');
+      const filtered = state.transactions.filter(tx =>
+        currentTxFilter === 'ALL' ? true : tx.type === currentTxFilter
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">No hay movimientos registrados en este filtro para <strong>${state.currentMonth}</strong>.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(tx => {
+        if (tx.type === 'transfer') {
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-badge-icon tr">⇄</div>
+                <div class="tx-info">
+                  <div class="tx-title">${tx.fromAccountName} → ${tx.toAccountName}</div>
+                  <div class="tx-meta">${tx.date} ${tx.fee > 0 ? `• Com: ${formatMoney(tx.fee, tx.fromCurrency)}` : ''}</div>
+                </div>
+              </div>
+              <div class="tx-right">
+                <div class="tx-amount tr">${formatMoney(tx.amount, tx.fromCurrency)}</div>
+                ${tx.fromCurrency !== tx.toCurrency ? `<div class="tx-meta">→ ${formatMoney(tx.creditedAmount, tx.toCurrency)}</div>` : ''}
+                <button class="tx-del" onclick="deleteTransaction('${tx.id}')">Anular</button>
+              </div>
+            </div>
+          `;
+        }
+
+        const isInc = tx.type === 'income';
+        return `
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tx-badge-icon ${isInc ? 'in' : 'out'}">${isInc ? '▲' : '▼'}</div>
+              <div class="tx-info">
+                <div class="tx-title">${tx.category}</div>
+                <div class="tx-meta">${tx.accountName} • ${tx.date} ${tx.fee > 0 ? `• Com: ${formatMoney(tx.fee, tx.currency)}` : ''}</div>
+                ${tx.description ? `<div class="tx-desc">"${tx.description}"</div>` : ''}
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount ${isInc ? 'in' : 'out'}">${isInc ? '+' : '-'} ${formatMoney(tx.amount, tx.currency)}</div>
+              <button class="tx-del" onclick="deleteTransaction('${tx.id}')">Anular</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteTransaction(txId) {
+      const idx = state.transactions.findIndex(t => t.id === txId);
+      if (idx === -1) return;
+      const tx = state.transactions[idx];
+
+      // Revertir saldo en las cuentas afectadas
+      if (tx.type === 'expense') {
+        const acc = state.accounts.find(a => a.id === tx.accountId);
+        if (acc) acc.balance += (tx.amount + (tx.fee || 0));
+      } else if (tx.type === 'income') {
+        const acc = state.accounts.find(a => a.id === tx.accountId);
+        if (acc) acc.balance -= (tx.amount - (tx.fee || 0));
+      } else if (tx.type === 'transfer') {
+        const fromAcc = state.accounts.find(a => a.id === tx.fromAccountId);
+        const toAcc = state.accounts.find(a => a.id === tx.toAccountId);
+        if (fromAcc) fromAcc.balance += (tx.amount + (tx.fee || 0));
+        if (toAcc) toAcc.balance -= tx.creditedAmount;
+      }
+
+      state.transactions.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('Movimiento anulado y saldo revertido');
+    }
+
+    // ==========================================
+    // CIERRE DE MES E HISTORIAL MENSUAL
+    // ==========================================
+    function confirmStartNewMonth() {
+      const nextName = document.getElementById('nextMonthNameInput').value.trim();
+      if (!nextName) {
+        showToast('Escribe el nombre del nuevo mes');
+        return;
+      }
+
+      let monthInUsd = 0;
+      let monthOutUsd = 0;
+      state.transactions.forEach(tx => {
+        if (tx.type === 'income') {
+          monthInUsd += toUsd(tx.amount - (tx.fee || 0), tx.currency, state.refRate);
+        } else if (tx.type === 'expense') {
+          monthOutUsd += toUsd(tx.amount + (tx.fee || 0), tx.currency, state.refRate);
+        } else if (tx.type === 'transfer' && tx.fee > 0) {
+          monthOutUsd += toUsd(tx.fee, tx.fromCurrency, state.refRate);
+        }
+      });
+
+      // Guardar respaldo completo del mes cerrado
+      state.archivedMonths.unshift({
+        id: 'm_' + Date.now(),
+        monthName: state.currentMonth,
+        totalIncomeUsd: monthInUsd,
+        totalExpenseUsd: monthOutUsd,
+        closingBalances: state.accounts.map(a => ({ name: a.name, currency: a.currency, balance: a.balance })),
+        transactions: JSON.parse(JSON.stringify(state.transactions))
+      });
+
+      // Reiniciar movimientos a 0 conservando el saldo final de cada cuenta
+      state.currentMonth = nextName;
+      state.transactions = [];
+      saveState();
+      closeModal('newMonthModal');
+      renderAll();
+      showToast(`Iniciado ${nextName} con saldos anteriores`);
+    }
+
+    function renderPastMonths() {
+      const container = document.getElementById('pastMonthsList');
+      if (state.archivedMonths.length === 0) {
+        container.innerHTML = '<div class="empty-state">Aún no has cerrado ningún mes anterior. Cuando uses "Nuevo Mes", aquí quedará guardado tu historial.</div>';
+        return;
+      }
+
+      container.innerHTML = state.archivedMonths.map(m => `
+        <div class="history-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <strong style="font-size: 0.92rem; color: var(--gold-main);">${m.monthName}</strong>
+            <span style="font-size: 0.72rem; color: var(--text-secondary);">${m.transactions.length} movimientos</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+            <span style="color: var(--emerald-light);">Ingresos: $ ${formatNum(m.totalIncomeUsd)}</span>
+            <span style="color: var(--red-main);">Egresos: $ ${formatNum(m.totalExpenseUsd)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // GRÁFICO DE TORTA (CONSUMO POR CATEGORÍA)
+    // ==========================================
+    function populateChartMonthSelector() {
+      const sel = document.getElementById('chartMonthSelector');
+      const prev = sel.value;
+      let opts = `<option value="CURRENT">${state.currentMonth} (Actual)</option>`;
+      state.archivedMonths.forEach((m, idx) => {
+        opts += `<option value="ARCH_${idx}">${m.monthName}</option>`;
+      });
+      sel.innerHTML = opts;
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function renderPieChart() {
+      const selVal = document.getElementById('chartMonthSelector').value || 'CURRENT';
+      let txs = state.transactions;
+      if (selVal.startsWith('ARCH_')) {
+        const idx = parseInt(selVal.replace('ARCH_', ''), 10);
+        if (state.archivedMonths[idx]) txs = state.archivedMonths[idx].transactions;
+      }
+
+      const categoryTotals = {};
+      let grandTotalUsd = 0;
+
+      txs.forEach(tx => {
+        if (tx.type === 'expense') {
+          const usdVal = toUsd(tx.amount + (tx.fee || 0), tx.currency, state.refRate);
+          categoryTotals[tx.category] = (categoryTotals[tx.category] || 0) + usdVal;
+          grandTotalUsd += usdVal;
+        } else if (tx.type === 'transfer' && tx.fee > 0) {
+          const usdFee = toUsd(tx.fee, tx.fromCurrency, state.refRate);
+          categoryTotals['Comisiones Bancarias'] = (categoryTotals['Comisiones Bancarias'] || 0) + usdFee;
+          grandTotalUsd += usdFee;
+        }
+      });
+
+      document.getElementById('chartTotalCenter').textContent = `$ ${formatNum(grandTotalUsd)}`;
+
+      const canvas = document.getElementById('expensePieCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W / 2;
+      const cy = H / 2;
+      const outerR = 205;
+      const innerR = 122;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const entries = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
+      const legendEl = document.getElementById('chartLegendList');
+
+      if (entries.length === 0 || grandTotalUsd <= 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.arc(cx, cy, innerR, 0, Math.PI * 2, true);
+        ctx.fillStyle = '#1E293B';
+        ctx.fill();
+        legendEl.innerHTML = '<div class="empty-state">Registra gastos para visualizar la gráfica de consumo.</div>';
+        return;
+      }
+
+      let startAngle = -Math.PI / 2;
+      entries.forEach(([cat, val], i) => {
+        const sliceAngle = (val / grandTotalUsd) * Math.PI * 2;
+        const color = CHART_COLORS[i % CHART_COLORS.length];
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, startAngle, startAngle + sliceAngle);
+        ctx.arc(cx, cy, innerR, startAngle + sliceAngle, startAngle, true);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        startAngle += sliceAngle;
+      });
+
+      legendEl.innerHTML = entries.map(([cat, val], i) => {
+        const pct = ((val / grandTotalUsd) * 100).toFixed(1);
+        const color = CHART_COLORS[i % CHART_COLORS.length];
+        return `
+          <div class="legend-item">
+            <div class="legend-left">
+              <span class="legend-dot" style="background: ${color};"></span>
+              <span>${cat}</span>
+            </div>
+            <div style="text-align: right; font-variant-numeric: tabular-nums;">
+              <strong>$ ${formatNum(val)}</strong>
+              <span style="color: var(--text-secondary); font-size: 0.72rem; margin-left: 4px;">(${pct}%)</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // NAVEGACIÓN Y MODALES
+    // ==========================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      document.getElementById(`view-${tabName}`).classList.add('active');
+      const navBtn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+      if (navBtn) navBtn.classList.add('active');
+
+      if (tabName === 'register') updateTxPreview();
+      if (tabName === 'transfer') updateTransferPreview();
+      if (tabName === 'history') renderTransactions();
+      if (tabName === 'chart') {
+        populateChartMonthSelector();
+        renderPieChart();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToRegister(type) {
+      setTxType(type);
+      switchTab('register');
+    }
+
+    function openModal(id) {
+      if (id === 'newMonthModal') {
+        document.getElementById('modalClosingMonthName').textContent = state.currentMonth;
+        document.getElementById('nextMonthNameInput').value = getNextSuggestedMonth(state.currentMonth);
+      }
+      if (id === 'pastMonthsModal') {
+        renderPastMonths();
+      }
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // Cerrar modal tocando fuera del sheet
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    // Evento nativo de instalación PWA (Android Chrome / Desktop)
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('btnNativeInstall');
+      if (btn) btn.style.display = 'block';
+    });
+
+    async function triggerNativeInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('Instalando FinanzasVE...');
+      }
+      deferredPrompt = null;
+      closeModal('installModal');
+    }
+
+    function renderAll() {
+      renderRates();
+      renderBalanceAndAccounts();
+      populateAccountSelects();
+      updateTxPreview();
+      updateTransferPreview();
+      renderTransactions();
+      populateChartMonthSelector();
+      renderPieChart();
+    }
+
+    // Inicialización al cargar
+    setTxType('expense');
+    renderAll();
+    fetchLiveRates(false);
+  </script>
+
+  <!-- Registro del Service Worker para instalación PWA en Netlify -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch((err) => {
+          console.warn('Error registrando Service Worker:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
