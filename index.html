@@ -390,6 +390,7 @@
 
     /* Modo Más detallado: Fecha/Hora y Badges */
     .datetime-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .datetime-row.date-only { grid-template-columns: 1fr; }
     .detailed-fields-box {
       background: rgba(167, 139, 250, 0.06);
@@ -2801,8 +2802,9 @@
     // MODAL DE DETALLE, CONVERSIÓN HISTÓRICA Y EDICIÓN
     // ==========================================
     function openTxDetailModal(txId, archivedMonthId = null) {
+      const readOnly = Boolean(archivedMonthId || !window.canModifyData());
       let tx = null;
-      if (archivedMonthId || !window.canModifyData()) {
+      if (archivedMonthId) {
         const m = state.archivedMonths.find(x => x.id === archivedMonthId);
         tx = m ? m.transactions.find(t => t.id === txId) : null;
       } else {
@@ -2810,7 +2812,7 @@
       }
       if (!tx) return;
 
-      editingTxId = archivedMonthId ? null : txId;
+      editingTxId = readOnly ? null : txId;
 
       const isTransfer = tx.type === 'transfer';
       const curr = isTransfer ? tx.fromCurrency : tx.currency;
@@ -2853,7 +2855,7 @@
       const readonlyBox = document.getElementById('txModalReadonlyBox');
       const editForm = document.getElementById('editTxForm');
 
-      if (archivedMonthId) {
+      if (readOnly) {
         editForm.style.display = 'none';
         readonlyBox.style.display = 'block';
         readonlyBox.innerHTML = `
