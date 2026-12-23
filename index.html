@@ -2392,7 +2392,7 @@
 
     function setCalcSource(mode) {
       if (mode === 'tomorrow' && !hasTomorrowRate()) {
-        showToast('Primero registra o espera la tasa de mañana');
+        openTomorrowRateModal();
         return;
       }
       calcSourceMode = mode;
@@ -2438,7 +2438,7 @@
       const srcTomBtn = document.getElementById('calcSrcTomorrow');
       if (srcTodayBtn) srcTodayBtn.classList.toggle('active', calcSourceMode === 'today');
       if (srcTomBtn) {
-        srcTomBtn.disabled = !available;
+        srcTomBtn.disabled = false;
         srcTomBtn.classList.toggle('active', calcSourceMode === 'tomorrow');
         srcTomBtn.classList.toggle('tomorrow', calcSourceMode === 'tomorrow');
       }
